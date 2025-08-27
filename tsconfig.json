@@ -1,0 +1,35 @@
+// FILE: tsconfig.json
+// {
+//   "compilerOptions": {
+//     "target": "ES2020",
+//     "module": "ES2020",
+//     "moduleResolution": "Bundler",
+//     "strict": true,
+//     "outDir": "dist",
+//     "rootDir": ".", 
+//     "esModuleInterop": true,
+//     "forceConsistentCasingInFileNames": true,
+//     "skipLibCheck": true,
+//     "resolveJsonModule": true
+//   },
+//   "include": ["src", "scripts"]
+// }
+
+
+
+// FILE: tsconfig.json
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "outDir": "dist",
+    "rootDir": ".",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "include": ["src", "scripts"]
+}
