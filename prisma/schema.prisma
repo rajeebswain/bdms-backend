@@ -1,100 +1,91 @@
-
-
 // FILE: prisma/schema.prisma
-// [PR-1] Prisma schema for BDMS Phase-1
-
-
+// [PRISMA-1] BDMS Phase-2 schema (PostgreSQL)
 generator client {
-  provider = "prisma-client-js"
+   provider = "prisma-client-js"
 }
+
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+   provider = "postgresql"
+   url = env("DATABASE_URL")
 }
 
-// [PR-2] Enums
+
 enum Role {
-  SUPER_ADMIN
-  ADMIN
-  SECURITY
-  CHARGING
-  MAINTENANCE
-  CCC
+   SUPER_ADMIN
+   ADMIN
+   SECURITY
+   CHARGING
+   MAINTENANCE
+   CCC
 }
+
 
 enum BusStatus {
-  ACTIVE
-  IN_SERVICE
-  UNDER_MAINTENANCE
-  RETIRED
+   ACTIVE
+   INACTIVE
+   MAINTENANCE
+   RETIRED
 }
 
-enum LocationType {
-  DEPOT
-  MIDPOINT
-  DESTINATION
-}
-
-// [PR-3] Models
 model Tenant {
-  id        String    @id @default(cuid())
-  name      String
-  code      String    @unique
-  users     User[]
-  buses     Bus[]
-  locations Location[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+   id          String   @id @default(cuid())
+   code        String   @unique
+   name        String 
+   users       User[]
+   locations   Location[]
+   buses       Bus[]
+   createdAt   DateTime @default(now())
 }
+
 
 model Location {
-  id         String       @id @default(cuid())
-  tenantId   String
-  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  code       String
-  type       LocationType
-  address    String?
-  users      UserLocation[]
-  buses      Bus[]
-  createdAt  DateTime     @default(now())
-  updatedAt  DateTime     @updatedAt
-
-  @@unique([tenantId, code]) // unique per tenant [PR-4]
+   id          String   @id @default(cuid())
+   code        String
+   name        String
+   tenantId    String
+   tenant      Tenant   @relation(fields: [tenantId], references: [id])
+   users       UserLocation[]
+   buses       Bus[]    @relation("BaseLocationBuses")
+   createdAt   DateTime @default(now())
+   @@unique([tenantId, code])
 }
 
 model User {
-  id           String          @id @default(cuid())
-  userId       String          @unique
-  passwordHash String
-  role         Role
-  tenantId     String?
-  tenant       Tenant?         @relation(fields: [tenantId], references: [id], onDelete: SetNull)
-  isActive     Boolean         @default(true)
-  locations    UserLocation[]
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
+   id          String   @id @default(cuid())
+   userId      String   @unique
+   passwordHash String
+   role        Role
+   isActive    Boolean @default(true)
+   tenantId    String
+   tenant      Tenant  @relation(fields: [tenantId], references: [id])
+   locations   UserLocation[]
+   createdAt   DateTime @default(now())
 }
+
 
 model UserLocation {
-  userId     String
-  locationId String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
-
-  @@id([userId, locationId]) // unique pair [PR-5]
+   id          String @id @default(cuid())
+   userId      String
+   locationId  String
+   user        User @relation(fields: [userId], references: [id])
+   location    Location @relation(fields: [locationId], references: [id])
+   @@unique([userId, locationId])
 }
 
-model Bus {
-  id             String     @id @default(cuid())
-  tenantId       String
-  tenant         Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  regNumber      String
-  baseLocationId String?
-  baseLocation   Location?  @relation(fields: [baseLocationId], references: [id], onDelete: SetNull)
-  status         BusStatus  @default(ACTIVE)
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
 
-  @@unique([tenantId, regNumber]) // unique per tenant [PR-6]
+model Bus {
+   id          String @id @default(cuid())
+   tenantId    String
+   tenant      Tenant @relation(fields: [tenantId], references: [id])
+   regNumber   String
+   make        String?
+   model       String?
+   year        Int?
+   status      BusStatus @default(ACTIVE)
+   baseLocationId String?
+   baseLocation Location? @relation("BaseLocationBuses", fields: [baseLocationId], references: [id])
+   createdAt DateTime @default(now())
+   updatedAt DateTime @updatedAt
+   @@unique([tenantId, regNumber])
 }

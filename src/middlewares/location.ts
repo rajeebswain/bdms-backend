@@ -1,24 +1,38 @@
 // FILE: src/middlewares/location.ts
-// [LOC-1] Location middleware (prepared for Phase-2; not used yet)
-import type { NextFunction, Request, Response } from 'express';
-import { prisma } from '../config/prisma.js';
+// [LOC-1] Location enforcement per requirements
+import { Request, Response, NextFunction } from "express";
+import { responder } from "../utils/responder.ts";
 
-/**
- * Reads `x-location-id` and (in Phase-2) validates user assignment via Prisma.
- * For Phase-1, this is a placeholder and NO enforcement is performed. [LOC-2]
- */
-export async function locationContext(req: Request, _res: Response, next: NextFunction) {
-  const locationId = req.header('x-location-id') ?? null;
-  (req as any).locationId = locationId;
+export function locationGuard() {
+  return function (req: Request, res: Response, next: NextFunction) {
+    const user = req.user!;
+    if (!user)
+      return responder(res, 401, { success: false, message: "Unauthorized" });
 
-  // Phase-2 idea:
-  // const userId = (req as any).user?.id;
-  // if (userId && locationId) {
-  //   const assigned = await prisma.userLocation.findUnique({
-  //     where: { userId_locationId: { userId, locationId } }
-  //   });
-  //   if (!assigned) return next({ status: 403, message: 'Location access denied' });
-  // }
+    if (user.role === "SUPER_ADMIN") return next();
 
-  next();
+    if (user.role === "ADMIN") {
+      // Admin: optional x-location-id; may also filter via ?locationId; no hard requirement
+      return next();
+    }
+
+    // Non-admins must send x-location-id assigned to them
+    const headerLoc = req.header("x-location-id");
+    if (!headerLoc)
+      return responder(res, 400, {
+        success: false,
+        message: "x-location-id header required",
+      });
+
+    const allowed = user.locations?.map((l) => l.id) ?? [];
+    if (!allowed.includes(headerLoc))
+      return responder(res, 403, {
+        success: false,
+        message: "Location not assigned",
+      });
+
+    // attach for downstream usage
+    (req as any).effectiveLocationId = headerLoc; // [LOC-2]
+    next();
+  };
 }

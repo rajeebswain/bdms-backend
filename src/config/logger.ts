@@ -1,19 +1,11 @@
 // FILE: src/config/logger.ts
-// [LOG-1] Pino logger (pretty in development)
-import pino from 'pino';
-import { env } from './env.js';
+// [LOG-1] Minimal logger wrapper
+export type Logger = {
+  info: (...args: unknown[]) => void;
+  error: (...args: unknown[]) => void;
+  warn: (...args: unknown[]) => void;
+};
 
-const isDev = env.NODE_ENV === 'development';
-
-export const logger = pino({
-  level: env.LOG_LEVEL,
-  transport: isDev
-    ? {
-        target: 'pino-pretty',
-        options: {
-          translateTime: 'SYS:standard',
-          ignore: 'pid,hostname'
-        }
-      }
-    : undefined
-});
+export function createLogger(): Logger {
+  return console;
+}

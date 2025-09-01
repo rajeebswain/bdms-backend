@@ -1,11 +1,12 @@
 // FILE: src/routes/index.ts
-// [RT-1] Base API routes
-import { Router } from 'express';
-import { ok } from '../utils/responder.js';
+// [ROUTE-1] Base routes
+import { Express, Request, Response } from "express";
 
-export const router = Router();
-
-router.get('/health', (_req, res) => {
-  // [RT-2]
-  return ok(res, { up: true });
-});
+export function registerBaseRoutes(app: Express) {
+  app.get("/", (_req: Request, res: Response) =>
+    res.json({ success: true, data: { name: "BDMS", version: "0.2.0" } })
+  );
+  app.get("/health", (_req, res) =>
+    res.json({ success: true, data: { status: "ok" } })
+  );
+}

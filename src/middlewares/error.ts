@@ -1,11 +1,15 @@
 // FILE: src/middlewares/error.ts
-// [ERR-1] Centralized error handler
-import type { NextFunction, Request, Response } from 'express';
-import { logger } from '../config/logger.js';
+// [ERR-1] Global error handler
+import { Request, Response, NextFunction } from "express";
+import { responder } from "../utils/responder.ts";
 
-export function errorHandler(err: any, _req: Request, res: Response, _next: NextFunction) {
-  const status = typeof err?.status === 'number' ? err.status : 500;
-  const message = err?.message ?? 'Internal Server Error';
-  logger.error({ err, status }, '[ERR-2] Request failed');
-  res.status(status).json({ ok: false, error: message, status }); // [ERR-3]
+export function errorHandler(
+  err: any,
+  _req: Request,
+  res: Response,
+  _next: NextFunction
+) {
+  const status = err.status || 500;
+  const message = err.message || "Internal Server Error";
+  return responder(res, status, { success: false, message });
 }

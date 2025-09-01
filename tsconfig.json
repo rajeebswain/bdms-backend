@@ -6,7 +6,7 @@
 //     "moduleResolution": "Bundler",
 //     "strict": true,
 //     "outDir": "dist",
-//     "rootDir": ".", 
+//     "rootDir": ".",
 //     "esModuleInterop": true,
 //     "forceConsistentCasingInFileNames": true,
 //     "skipLibCheck": true,
@@ -15,21 +15,38 @@
 //   "include": ["src", "scripts"]
 // }
 
-
+// FILE: tsconfig.json
+// {
+//   "compilerOptions": {
+//     "target": "ES2020",
+//     "module": "NodeNext",
+//     "moduleResolution": "NodeNext",
+//     "strict": true,
+//     "outDir": "dist",
+//     "rootDir": ".",
+//     "esModuleInterop": true,
+//     "forceConsistentCasingInFileNames": true,
+//     "skipLibCheck": true,
+//     "resolveJsonModule": true
+//   },
+//   "include": ["src", "scripts"]
+// }
 
 // FILE: tsconfig.json
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
     "strict": true,
-    "outDir": "dist",
-    "rootDir": ".",
     "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true
+    "forceConsistentCasingInFileNames": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "resolveJsonModule": true,
+    "types": ["node"]
   },
-  "include": ["src", "scripts"]
+  "include": ["src", "scripts", "tests"],
+  "exclude": ["node_modules", "dist"]
 }

@@ -1,31 +1,29 @@
 // FILE: src/app.ts
-// [APP-4] Express app setup
-import express from 'express';
-import helmet from 'helmet';
-import cors from 'cors';
-import { router as baseRouter } from './routes/index.js';
-import { errorHandler } from './middlewares/error.js';
-import { loadPlugins } from './core/plugin-loader.js';
-import { logger } from './config/logger.js';
+import express from "express"; // [APP-1]
+import "dotenv/config";
+import { createLogger } from "./config/logger.ts";
+import { createPrisma } from "./config/prisma.ts";
+import { buildDI } from "./core/di.ts";
+import { loadPlugins } from "./core/plugin-loader.ts";
+import { errorHandler } from "./middlewares/error.ts";
+import { registerBaseRoutes } from "./routes/index.ts";
 
-export function createApp() {
+export async function start() {
+  // [APP-2] Compose app
   const app = express();
-
-  // [APP-5] Security & basics
-  app.use(helmet());
-  app.use(cors());
   app.use(express.json());
 
-  // [APP-6] Base routes
-  app.use('/api', baseRouter);
+  const logger = createLogger();
+  const prisma = createPrisma();
+  const di = await buildDI({ prisma, logger });
 
-  // [APP-7] Plugin loader
-  loadPlugins(app)
-    .then((loaded) => logger.info(`[APP-8] Plugins loaded: ${loaded.map((p) => p.name).join(', ')}`))
-    .catch((err) => logger.error({ err }, '[APP-9] Failed to load plugins'));
+  registerBaseRoutes(app); // health, root
+  await loadPlugins(app, di);
 
-  // [APP-10] Error handler (must be last)
   app.use(errorHandler);
 
-  return app;
+  const port = Number(process.env.PORT || 4000);
+  app.listen(port, () =>
+    logger.info(`[APP-START] BDMS listening on http://localhost:${port}`)
+  );
 }
